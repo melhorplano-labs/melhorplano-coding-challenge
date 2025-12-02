@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import {
   getPlans,
-  handleThing,
+  applyPlanFilters,
   searchPlans,
   PlanSearchFilters,
 } from "../services/planService";
@@ -32,7 +32,7 @@ export function filteredPlans(req: Request, res: Response) {
     ? parseFloat(req.query.maxPrice as string)
     : undefined;
   const plans = getPlans();
-  const filtered = handleThing(plans, minSpeed, maxPrice);
+  const filtered = applyPlanFilters(plans, minSpeed, maxPrice);
   res.json(filtered);
 }
 
@@ -47,6 +47,8 @@ export function planSearch(req: Request, res: Response) {
     name,
     page = "1",
     pageSize = "5",
+    sortBy,
+    sortOrder = "asc",
   } = req.query;
 
   const filters: PlanSearchFilters = {
@@ -59,7 +61,13 @@ export function planSearch(req: Request, res: Response) {
     name: name ? String(name) : undefined,
   };
 
-  const paginated = searchPlans(filters, Number(page), Number(pageSize));
+  const paginated = searchPlans(
+    filters,
+    Number(page),
+    Number(pageSize),
+    sortBy ? String(sortBy) : undefined,
+    sortOrder === "desc" ? "desc" : "asc"
+  );
 
   res.json(paginated);
 }

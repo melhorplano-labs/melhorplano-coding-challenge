@@ -191,33 +191,40 @@ export function getAllPlans(): Plan[] {
   return allPlansMock;
 }
 
-export function handleThing(
+export function parseSpeedValue(speedStr: string): number {
+  if (!speedStr) return 0;
+  const s = String(speedStr).toLowerCase();
+  if (s.includes("gbps")) {
+    const num = parseFloat(s.replace("gbps", ""));
+    return isNaN(num) ? 0 : num * 1000;
+  }
+  const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+  return isNaN(num) ? 0 : num;
+}
+
+export function filterByMinSpeed(plans: Plan[], minSpeed?: number): Plan[] {
+  if (minSpeed === undefined) return plans;
+  return plans.filter((plan) => parseSpeedValue(plan.speed) >= minSpeed);
+}
+
+export function filterByMaxPrice(plans: Plan[], maxPrice?: number): Plan[] {
+  if (maxPrice === undefined) return plans;
+  return plans.filter((plan) => plan.price <= maxPrice);
+}
+
+export function transformPlanForResponse(plan: Plan): Plan {
+  return { ...plan };
+}
+
+export function applyPlanFilters(
   plans: Plan[],
   minSpeed?: number,
   maxPrice?: number
 ): Plan[] {
-  return plans
-    .filter((plan) => {
-      if (minSpeed) {
-        const speedValue = parseInt(plan.speed.replace("Mbps", ""));
-        if (speedValue < minSpeed) {
-          return false;
-        }
-      }
-      return true;
-    })
-    .filter((plan) => {
-      if (maxPrice && plan.price > maxPrice) {
-        return false;
-      }
-      return true;
-    })
-    .map((plan) => {
-      if (plan.price < 100) {
-        return { ...plan };
-      }
-      return plan;
-    });
+  let result = plans;
+  result = filterByMinSpeed(result, minSpeed);
+  result = filterByMaxPrice(result, maxPrice);
+  return result.map(transformPlanForResponse);
 }
 
 export interface PlanSearchFilters {
@@ -244,7 +251,9 @@ let lastFiltersCache: string | null = null;
 export function searchPlans(
   filters: PlanSearchFilters,
   page: number = 1,
-  pageSize: number = 5
+  pageSize: number = 5,
+  sortBy: string | undefined = undefined,
+  sortOrder: "asc" | "desc" = "asc"
 ): PaginatedPlans {
   const filtersKey = JSON.stringify(filters);
 
@@ -282,19 +291,37 @@ export function searchPlans(
     lastFiltersCache = filtersKey;
   }
 
-  if (filteredPlansCache) {
-    if (page % 2 === 0) {
-      filteredPlansCache.sort((a, b) => b.price - a.price);
-    } else {
-      filteredPlansCache.sort((a, b) => a.price - b.price);
-    }
+
+  const working = filteredPlansCache ? [...filteredPlansCache] : [];
+
+  if (working.length) {
+    const key = sortBy || "price";
+    const order = sortOrder === "desc" ? -1 : 1;
+    working.sort((a, b) => {
+      const va: any = (a as any)[key];
+      const vb: any = (b as any)[key];
+      if (va === undefined && vb === undefined) return 0;
+      if (va === undefined) return 1 * order;
+      if (vb === undefined) return -1 * order;
+      if (typeof va === "number" && typeof vb === "number") {
+        return (va - vb) * order;
+      }
+  
+      const numA = parseFloat(String(va).replace(/[^0-9\.]/g, ""));
+      const numB = parseFloat(String(vb).replace(/[^0-9\.]/g, ""));
+      if (!isNaN(numA) && !isNaN(numB)) {
+        return (numA - numB) * order;
+      }
+
+      return String(va).localeCompare(String(vb)) * order;
+    });
   }
 
-  const total = filteredPlansCache ? filteredPlansCache.length : 0;
+  const total = working.length;
   const totalPages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize;
   const end = start + pageSize;
-  const plans = filteredPlansCache ? filteredPlansCache.slice(start, end) : [];
+  const plans = working.slice(start, end);
 
   return {
     plans,
