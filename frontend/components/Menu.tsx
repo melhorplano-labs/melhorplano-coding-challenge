@@ -1,3 +1,4 @@
+import Link from "next/link";
 import styles from "../styles/Menu.module.scss";
 
 export default function Menu() {
@@ -15,7 +16,10 @@ export default function Menu() {
       <nav>
         <ul>
           <li>
-            <a href="#">INTERNET</a>
+            <Link href="/">INTERNET</Link>
+          </li>
+          <li>
+              <Link href="/recommend">RECOMENDAR</Link>
           </li>
           <li>
             <a href="#">CELULAR</a>
