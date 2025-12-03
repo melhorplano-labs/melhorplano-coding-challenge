@@ -6,6 +6,8 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+
+
 app.use("/plans", planRoutes);
 
 app.get("/healthcheck", (req, res) => {
@@ -16,3 +18,5 @@ const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
   console.log(`Backend rodando na porta ${PORT}`);
 });
+
+export default app;

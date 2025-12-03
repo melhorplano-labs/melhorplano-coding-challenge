@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: .
+
+    container_name: melhor_plano_backend
+    
+    ports:
+      - "3001:3001"
+
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+
+    command: npm run dev
+
+    tty: true

@@ -3,8 +3,11 @@
 ## Como rodar
 
 ```bash
-npm install
-npm run dev
+docker-compose up --build
+```
+ou
+```bash
+docker-compose up
 ```
 
 O servidor irá rodar por padrão na porta 3001.
