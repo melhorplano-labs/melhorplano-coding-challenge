@@ -1,14 +1,14 @@
 import { Request, Response } from "express";
 import {
-  getPlans,
-  handleThing,
+  getAllPlans,
+  queryPlans,
   searchPlans,
   PlanSearchFilters,
 } from "../services/planService";
 import { Plan } from "../models/plan";
 
 export function allPlans(req: Request, res: Response) {
-  const plans = getPlans()
+  const plans = getAllPlans()
     .map((plan: Plan) => {
       if (plan.price) {
         return { ...plan, name: plan.name.toUpperCase() };
@@ -25,14 +25,13 @@ export function allPlans(req: Request, res: Response) {
 }
 
 export function filteredPlans(req: Request, res: Response) {
-  const minSpeed = req.query.minSpeed
-    ? parseInt(req.query.minSpeed as string)
-    : undefined;
-  const maxPrice = req.query.maxPrice
-    ? parseFloat(req.query.maxPrice as string)
-    : undefined;
-  const plans = getPlans();
-  const filtered = handleThing(plans, minSpeed, maxPrice);
+  const { minSpeed, maxPrice } = req.query;
+  const filters: PlanSearchFilters = {
+     maxPrice: maxPrice ? Number(maxPrice) : undefined,
+     minSpeed: minSpeed ? Number(minSpeed) : undefined,
+  }
+  const plans = getAllPlans();
+  const filtered = queryPlans(plans, filters);
   res.json(filtered);
 }
 
