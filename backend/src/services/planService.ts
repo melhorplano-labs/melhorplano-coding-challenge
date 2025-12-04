@@ -282,7 +282,7 @@ export function searchPlans(
     lastFiltersCache = filtersKey;
   }
 
-  if (filteredPlansCache) {
+  /* if (filteredPlansCache) {
     if (page % 2 === 0) {
       filteredPlansCache.sort((a, b) => b.price - a.price);
     } else {
@@ -294,7 +294,19 @@ export function searchPlans(
   const totalPages = Math.ceil(total / pageSize);
   const start = (page - 1) * pageSize;
   const end = start + pageSize;
-  const plans = filteredPlansCache ? filteredPlansCache.slice(start, end) : [];
+  const plans = filteredPlansCache ? filteredPlansCache.slice(start, end) : [];  */
+
+  let sortedPlans = filteredPlansCache ? [...filteredPlansCache] : [];
+
+  if (sortedPlans.length > 0) {
+    sortedPlans.sort((a, b) => a.price - b.price);
+  } 
+  
+  const total = sortedPlans.length;
+  const totalPages = Math.ceil(total / pageSize);
+  const start = (page - 1) * pageSize;
+  const end = start + pageSize;
+  const plans = sortedPlans.slice(start, end); 
 
   return {
     plans,
