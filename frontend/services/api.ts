@@ -18,7 +18,16 @@ export interface PlanSearchParams {
   pageSize?: number;
 }
 
+export interface RecommendationsParams extends PlanSearchParams{
+  profile?: string
+}
+
 export async function fetchFilteredPlans(params: PlanSearchParams) {
   const { data } = await api.get("/plans/search", { params });
   return data;
+}
+
+export async function fetchRecommendations(params: RecommendationsParams){
+  const { data } = await api.get("/recommendations", { params })
+  return data
 }

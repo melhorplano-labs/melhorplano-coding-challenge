@@ -1,12 +1,14 @@
 import express from "express";
 import cors from "cors";
 import planRoutes from "./routes/planRoutes";
+import recommendedRoutes from "./routes/recommendationRoutes"
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 
+app.use("/recommendations", recommendedRoutes);
 
 app.use("/plans", planRoutes);
 
