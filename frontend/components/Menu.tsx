@@ -35,6 +35,9 @@ export default function Menu() {
           <li>
             <a href="#">CADASTRAR PROVEDOR</a>
           </li>
+          <li>
+            <a href="/recommendations">RECOMENDAÇÕES</a>
+          </li>
         </ul>
       </nav>
     </header>

@@ -383,6 +383,24 @@ export default function Home() {
           )}
         </div>
       </div>
+      <div style={{ marginTop: 40, textAlign: "center", padding: "20px 0" }}>
+        <a
+          href="/recommendations"
+          style={{
+            background: "linear-gradient(90deg, #00897b 60%, #00695c 100%)",
+            color: "#fff",
+            textDecoration: "none",
+            borderRadius: 8,
+            padding: "14px 32px",
+            fontWeight: 700,
+            fontSize: 16,
+            display: "inline-block",
+            boxShadow: "0 2px 8px rgba(0,137,123,0.3)",
+          }}
+        >
+          🎯 Receber Recomendações Personalizadas
+        </a>
+      </div>
       <Footer />
     </>
   );
