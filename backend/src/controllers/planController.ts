@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import {
   getPlans,
-  handleThing,
+  filterPlansBySpeedAndPrice,
   searchPlans,
   PlanSearchFilters,
 } from "../services/planService";
@@ -32,7 +32,7 @@ export function filteredPlans(req: Request, res: Response) {
     ? parseFloat(req.query.maxPrice as string)
     : undefined;
   const plans = getPlans();
-  const filtered = handleThing(plans, minSpeed, maxPrice);
+  const filtered = filterPlansBySpeedAndPrice(plans, minSpeed, maxPrice);
   res.json(filtered);
 }
 

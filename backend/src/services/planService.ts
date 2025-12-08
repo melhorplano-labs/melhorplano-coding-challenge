@@ -191,33 +191,70 @@ export function getAllPlans(): Plan[] {
   return allPlansMock;
 }
 
-export function handleThing(
+/**
+ * Converte a velocidade do plano de string para número
+ * Exemplo: "100Mbps" vira 100, "1Gbps" vira 1000
+ * 
+ */
+function parseSpeedToNumber(speed: string): number {
+  const normalized = speed.toLowerCase().trim();
+  
+  //Se tiver "gbps", converte para Mbps multiplica por 1000
+  if (normalized.includes("gbps")) {
+    const value = parseFloat(normalized.replace("gbps", "").trim());
+    return value * 1000;
+  }
+  
+  // Se tiver mbps, pega só o número
+  if (normalized.includes("mbps")) {
+    return parseFloat(normalized.replace("mbps", "").trim());
+  }
+    
+  return 0;
+}
+
+/**
+ * 
+ * Filtra planos que têm velocidade maior ou igual a mínima informada
+ */
+function filterByMinSpeed(plans: Plan[], minSpeed: number): Plan[] {
+  return plans.filter((plan) => {
+    const planSpeed = parseSpeedToNumber(plan.speed);
+    return planSpeed >= minSpeed;
+  });
+}
+
+/**
+ * Filtra planos que têm preço menor ou igual ao maximo informado
+ * 
+ */
+function filterByMaxPrice(plans: Plan[], maxPrice: number): Plan[] {
+  return plans.filter((plan) => plan.price <= maxPrice);
+}
+
+/**
+ * Filtra planos por velocidade mínima e preço maximo
+ * Retorna apenas os planos que atendem aos dois critérios
+ * 
+ */
+export function filterPlansBySpeedAndPrice(
   plans: Plan[],
   minSpeed?: number,
   maxPrice?: number
 ): Plan[] {
-  return plans
-    .filter((plan) => {
-      if (minSpeed) {
-        const speedValue = parseInt(plan.speed.replace("Mbps", ""));
-        if (speedValue < minSpeed) {
-          return false;
-        }
-      }
-      return true;
-    })
-    .filter((plan) => {
-      if (maxPrice && plan.price > maxPrice) {
-        return false;
-      }
-      return true;
-    })
-    .map((plan) => {
-      if (plan.price < 100) {
-        return { ...plan };
-      }
-      return plan;
-    });
+  let filteredPlans = plans;
+
+  // Se informou velocidade minima, filtra por ela
+  if (minSpeed !== undefined) {
+    filteredPlans = filterByMinSpeed(filteredPlans, minSpeed);
+  }
+
+  // Se informou preço maximo filtra por ele
+  if (maxPrice !== undefined) {
+    filteredPlans = filterByMaxPrice(filteredPlans, maxPrice);
+  }
+
+  return filteredPlans;
 }
 
 export interface PlanSearchFilters {
@@ -281,20 +318,6 @@ export function searchPlans(
     filteredPlansCache = filtered;
     lastFiltersCache = filtersKey;
   }
-
-  /* if (filteredPlansCache) {
-    if (page % 2 === 0) {
-      filteredPlansCache.sort((a, b) => b.price - a.price);
-    } else {
-      filteredPlansCache.sort((a, b) => a.price - b.price);
-    }
-  }
-
-  const total = filteredPlansCache ? filteredPlansCache.length : 0;
-  const totalPages = Math.ceil(total / pageSize);
-  const start = (page - 1) * pageSize;
-  const end = start + pageSize;
-  const plans = filteredPlansCache ? filteredPlansCache.slice(start, end) : [];  */
 
   let sortedPlans = filteredPlansCache ? [...filteredPlansCache] : [];
 
